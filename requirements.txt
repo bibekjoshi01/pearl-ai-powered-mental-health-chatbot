@@ -1,0 +1,16 @@
+fastapi
+pydantic
+pydantic-settings
+
+langchain
+langchain-core
+langchain-community
+
+# OpenAI Integration
+langchain-OpenAI
+openai
+
+# ML Utils
+numpy
+scikit-learn
+sentence-transformers
