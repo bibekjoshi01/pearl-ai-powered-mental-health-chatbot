@@ -14,4 +14,3 @@ openai==1.108.1
 # ML Utils
 numpy==2.3.3
 scikit-learn==1.7.2
-sentence-transformers==5.1.1

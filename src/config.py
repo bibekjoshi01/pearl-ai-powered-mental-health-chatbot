@@ -1,7 +1,7 @@
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
-    OPENAI_API_KEY: str
+    open_api_key: str
     DATABASE_URL: str = "sqlite:///./db.sqlite3"
 
 settings = Settings()
