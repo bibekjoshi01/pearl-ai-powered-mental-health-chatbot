@@ -17,18 +17,13 @@ try:
     except Exception as e:
         raise ErrorWithPDFLoading(f"Loader failed: {e}") from e
     print("no. of documents: ", len(docs))
-    # docs[0].metadata["filename"] = os.path.basename(docs[0].metadata.get("source", ""))
-    print(docs[0].metadata["filename"])
-    docs[0].metadata["filename"], docs[0].metadata["extension"] = os.path.splitext(
-        docs[0].metadata["filename"]
-    )
 
     # adding metadata---
     for d in docs:
         d.metadata["source_type"] = "pdf"
         d.metadata["tags"] = ["knowledge-base", "fellowship-project"]
-        print(d.metadata)
-        d.metadata["filename"] = os.path.basename(d.metadata.get("source", "")) # if "source" not found returns "" instead of raising key error
+        d.metadata["filename"], d.metadata["extension"] = os.path.splitext(d.metadata.get("source", ""))
+        # if "source" not found returns "" instead of raising key error
     
     # Splitter
     splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=0)
