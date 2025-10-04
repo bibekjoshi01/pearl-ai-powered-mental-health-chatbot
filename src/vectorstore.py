@@ -14,3 +14,4 @@ vector_store = FAISS.from_documents(chunks, embedding_model)
 docstore_ids = vector_store.index_to_docstore_id
 
 # print(docstore_ids)
+print("storeeeeeeeee processed")
