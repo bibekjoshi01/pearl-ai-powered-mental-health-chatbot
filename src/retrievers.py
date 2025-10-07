@@ -1,4 +1,4 @@
-from vectorstore import vector_store, docstore_ids
+from initials.vector_store import vector_store, docstore_ids
 from langchain_community.vectorstores import FAISS
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain.retrievers.multi_query import MultiQueryRetriever

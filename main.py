@@ -1,7 +1,18 @@
 from fastapi import FastAPI
+from contextlib import asynccontextmanager
+
+from initials.load_data import prepare_knowledge_base
 from src.api.chat import router as chat_router
 
-app = FastAPI(title="LLM Chatbot API")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    prepare_knowledge_base()
+    yield
+    print("Stopped ...")
+
+
+app = FastAPI(title="LLM Chatbot API", lifespan=lifespan)
 
 app.include_router(chat_router, prefix="/api")
 

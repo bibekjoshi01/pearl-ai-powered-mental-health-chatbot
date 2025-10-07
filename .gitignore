@@ -72,6 +72,7 @@ wheels/
 *.manifest
 *.spec
 staticfiles/
+db/
 
 # Installer logs
 pip-log.txt
