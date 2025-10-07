@@ -1,17 +1,22 @@
 from typing import List
 from langchain.schema import Document
 from langchain.prompts import PromptTemplate
-from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
-from .retrievers import retrieve_context, get_compression_retriever
+
+from src.db_utils import add_message, get_conversation
+from src.llms import get_llm
+from .retrievers import retrieve_context, get_vector_store_retriever
 
 # -------------------------
 # Default Prompt Template
 # -------------------------
 DEFAULT_PROMPT = """
-You are a mental health assistant. Use the provided context to answer the user's question. 
-If the context does not contain the answer, provide a helpful and supportive response.
+You are a mental health assistant. Use the context and conversation history to answer the user's question.
+If context does not have enough info, provide a helpful, supportive, and empathetic response.
 
-Context:
+Conversation History:
+{chat_history}
+
+Context for Reference:
 {context}
 
 User Question:
@@ -19,12 +24,6 @@ User Question:
 
 Answer:
 """
-
-
-def get_llm(repo_id: str = "mistralai/Mistral-7B-Instruct-v0.3") -> ChatHuggingFace:
-    """Initialize HuggingFace LLM"""
-    endpoint = HuggingFaceEndpoint(repo_id=repo_id)
-    return ChatHuggingFace(llm=endpoint)
 
 
 class ChatbotRAG:
@@ -36,17 +35,27 @@ class ChatbotRAG:
         )
 
     def get_context(self, query: str, top_k: int = 5) -> List[Document]:
-        retriever = get_compression_retriever(
-            self.vectorstore, llm_model=self.llm, k=top_k
-        )
+        retriever = get_vector_store_retriever(self.vectorstore, k=top_k)
         return retrieve_context(retriever, query)
 
-    def generate_prompt(self, context_docs: List[Document], question: str) -> str:
+    def generate_prompt(
+        self, query: str, context_docs: List[Document], chat_history: List[dict]
+    ) -> str:
         context_text = "\n\n".join([d.page_content for d in context_docs])
-        return self.prompt_template.format(context=context_text, question=question)
+        chat_text = "\n".join([f"{m['role']}: {m['message']}" for m in chat_history])
+        return self.prompt_template.format(
+            chat_history=chat_text, context=context_text, question=query
+        )
 
     def ask(self, query: str, top_k: int = 5) -> str:
+        add_message("user", query)
+
         context_docs = self.get_context(query, top_k=top_k)
-        prompt = self.generate_prompt(context_docs, query)
+        chat_history = get_conversation(limit=20)
+        prompt = self.generate_prompt(query, context_docs, chat_history)
+
         response = self.llm.invoke(prompt)
-        return response
+
+        add_message("assistant", response.content)
+
+        return response.content

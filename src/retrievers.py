@@ -1,23 +1,11 @@
-import os
 from dotenv import load_dotenv
-from langchain_huggingface import (
-    HuggingFaceEndpoint,
-    ChatHuggingFace,
-)
 from langchain.retrievers.multi_query import MultiQueryRetriever
 from langchain.retrievers.contextual_compression import ContextualCompressionRetriever
 from langchain_community.retrievers.wikipedia import WikipediaRetriever
 
+from src.llms import get_llm
+
 load_dotenv()
-
-
-def get_llm(repo_id: str = None):
-    """
-    Initialize HuggingFace endpoint or ChatHuggingFace model.
-    """
-    repo_id = repo_id or os.getenv("HF_LLM_REPO_ID")
-    llm_endpoint = HuggingFaceEndpoint(repo_id=repo_id)
-    return ChatHuggingFace(llm=llm_endpoint)
 
 
 def get_vector_store_retriever(vectorstore, k: int = 5, search_type: str = "mmr"):

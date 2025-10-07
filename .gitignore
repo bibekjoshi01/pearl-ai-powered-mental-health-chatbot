@@ -21,6 +21,7 @@ models
 
 TODO.md
 notices/
+*.db
 
 # AWS User-specific
 .idea/**/aws.xml

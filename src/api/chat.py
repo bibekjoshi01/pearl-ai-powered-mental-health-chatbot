@@ -15,8 +15,8 @@ class ChatResponse(BaseModel):
 
 @router.post("/chat", response_model=ChatResponse)
 async def chat(request: Request, body: ChatRequest):
-    vectorstore = request.app.state.vectorstore
+    vectorstore = request.app.state.vector_store
     chatbot = ChatbotRAG(vectorstore)
 
     response = chatbot.ask(body.query)
-    return {"answer": response}
+    return {"response": response}
