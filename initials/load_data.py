@@ -24,7 +24,7 @@ def prepare_knowledge_base():
     Main entrypoint for building or updating the vector database.
     Run this whenever you deploy or update your knowledge base.
     """
-    print("❇️ Starting data loading pipeline... ❇️")
+    print("Starting data loading pipeline...")
 
     # Step 1: Load and chunk data
     try:
@@ -37,8 +37,10 @@ def prepare_knowledge_base():
     embeddings = get_hf_embeddings(model_name=MODEL_NAME)
 
     # Step 3: Build / update vector store
-    build_faiss_index(
+    vector_store = build_faiss_index(
         docs=chunks, embeddings=embeddings, persist_directory=VECTOR_DIR
     )
 
-    print("Knowledge base built successfully! ✅")
+    print("Knowledge base built successfully!")
+
+    return vector_store
