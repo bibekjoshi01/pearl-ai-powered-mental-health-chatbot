@@ -16,7 +16,7 @@ MODEL_NAME = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v
 
 
 VECTOR_DIR = Path(DB_PATH)
-VECTOR_DIR.mkdir(exist_ok=True)
+VECTOR_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def prepare_knowledge_base():
