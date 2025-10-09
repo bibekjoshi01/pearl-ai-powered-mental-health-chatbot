@@ -15,7 +15,7 @@ class MemoryManager:
     def __init__(self, llm, session_id: str = "default"):
         self.llm = llm
         self.session_id = session_id
-        self.short_term = get_conversation(limit=20, session_id=session_id)
+        self.short_term = get_conversation(limit=20)
         self.long_term_summary = load_summary(session_id) or ""
 
     def add_message(self, role: str, message: str):
@@ -102,7 +102,7 @@ class ChatbotRAG:
 # -------------------------
 class MentalHealthAI:
     def __init__(self, vectorstore, llm=None, session_id: str = "default"):
-        self.llm = llm or get_llm()
+        self.llm = llm or get_llm(repo_id="meta-llama/Meta-Llama-3-8B-Instruct")
         self.memory = MemoryManager(self.llm, session_id=session_id)
         self.chatbot = ChatbotRAG(vectorstore, self.llm)
 

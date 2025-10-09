@@ -3,10 +3,10 @@ from src.database import SessionLocal, ChatMessage, ChatSummary
 
 # Database Utilities
 # -------------------------
-def add_message(role: str, message: str, session_id: str = "default"):
+def add_message(role: str, message: str):
     """Add a chat message to DB"""
     db = SessionLocal()
-    chat_msg = ChatMessage(role=role, message=message, session_id=session_id)
+    chat_msg = ChatMessage(role=role, message=message)
     db.add(chat_msg)
     db.commit()
     db.refresh(chat_msg)
@@ -14,15 +14,11 @@ def add_message(role: str, message: str, session_id: str = "default"):
     return chat_msg
 
 
-def get_conversation(limit: int = 20, session_id: str = "default"):
+def get_conversation(limit: int = 20):
     """Return last N messages in order for a session"""
     db = SessionLocal()
     messages = (
-        db.query(ChatMessage)
-        .filter(ChatMessage.session_id == session_id)
-        .order_by(ChatMessage.timestamp.asc())
-        .limit(limit)
-        .all()
+        db.query(ChatMessage).order_by(ChatMessage.timestamp.asc()).limit(limit).all()
     )
     db.close()
     return [{"role": m.role, "message": m.message} for m in messages]
