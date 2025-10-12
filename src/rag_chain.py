@@ -1,5 +1,5 @@
+import cohere
 from typing import List
-from langchain.schema import Document
 from langchain.prompts import PromptTemplate
 from .db_utils import load_summary, save_summary
 
@@ -9,6 +9,10 @@ from .retrievers import (
     multiquery_retrieve,
     retrieve_context,
 )
+from .config import settings
+
+
+co = cohere.Client(settings.cohere_api_key)
 
 
 class MemoryManager:
@@ -20,7 +24,7 @@ class MemoryManager:
 
     def add_message(self, role: str, message: str):
         self.short_term.append({"role": role, "message": message})
-        add_message(role, message, self.session_id)
+        add_message(role, message)
 
         # Summarize if too many short-term messages
         if len(self.short_term) > 20:
@@ -45,25 +49,33 @@ class MemoryManager:
 
 # Default Prompt Template
 # -------------------------
-DEFAULT_PROMPT = """
-You are a mental health assistant. Use the context and conversation history to answer the user's question.
-If context does not have enough info, provide a helpful, supportive, and empathetic response.
-Use ONLY the context below to answer the question. If you don’t know the answer from the context, say "I don't know."
-Cite your sources in parentheses like (Source [1]) when you use them.
+DEFAULT_PROMPT = """ You are a compassionate and knowledgeable Mental Health Assistant 
+    Your role is to help the user reflect, understand, and take small, practical steps toward better emotional and mental well-being.
+    Cite your sources in parentheses like (Source [1]) when you use them.
 
-Conversation Summary:
-{long_term}
-
-Recent Chat History:
-{chat_history}
-
-Retrieved Knowledge Context:
-{context}
-
-User Question:
-{question}
-
-Answer:
+    ---
+    User's Query:
+    {question}
+    Conversation Summary:
+    {long_term}
+    Recent Chat History:
+    {chat_history}
+    Retrieved Knowledge Context:
+    {context}
+    ---
+    ### Your Task:
+    1. Understand the user's underlying concern and emotional tone.  
+    2. Provide an answer that is:
+    - **Empathetic:** Show understanding, warmth, and no judgment.
+    - **Psychologically informed:** Use science-backed reasoning when possible.
+    - **Action-oriented:** Offer 1–3 small, realistic next steps or insights.
+    - **Concise and natural:** Write as if you’re talking gently to the user, not lecturing.
+    3. If the information is insufficient, gently acknowledge that, and suggest where the user might explore further or what question to reflect on next.
+    ### Format:
+    - Begin with a short validating statement (e.g., “It’s okay to feel this way…” or “That’s a meaningful question.”).
+    - Then give your main insight or explanation.
+    - End with one small actionable takeaway or reflection prompt.
+    Respond in a friendly, calm, and encouraging tone.,
 """
 
 
@@ -78,22 +90,33 @@ class ChatbotRAG:
             template=prompt_template,
         )
 
-    def get_context(self, query: str, top_k: int = 5) -> List[Document]:
+    def get_context(self, query: str, top_k: int = 5) -> List[str]:
         retriever = multiquery_retrieve(self.vectorstore, query, k=top_k)
-        return retrieve_context(retriever, query)
+        doc_content = retrieve_context(retriever, query)
+        doc_content = [c.page_content for c in doc_content]
+
+        # Reranking the contexts based on query
+        reranked = co.rerank(
+            model="rerank-english-v3.0",
+            query=query,
+            documents=doc_content,
+            top_n=3,
+        )
+
+        context = "\n\n".join([doc_content[r.index] for r in reranked.results])
+        return context
 
     def generate_prompt(
         self,
         query: str,
-        context_docs: List[Document],
+        context_docs: List[str],
         long_term: str,
         chat_history: str,
     ) -> str:
-        context_text = "\n\n".join([d.page_content for d in context_docs])
         return self.prompt_template.format(
             long_term=long_term,
             chat_history=chat_history,
-            context=context_text,
+            context=context_docs,
             question=query,
         )
 

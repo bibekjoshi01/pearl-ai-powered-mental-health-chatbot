@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
+from .config import settings
 
 load_dotenv()
 
@@ -12,7 +13,7 @@ def get_llm(repo_id: str = "mistralai/Mistral-7B-Instruct-v0.3") -> ChatHuggingF
     endpoint = HuggingFaceEndpoint(
         repo_id=repo_id,
         task="text-generation",
-        huggingfacehub_api_token=os.getenv("HF_TOKEN"),
+        huggingfacehub_api_token=settings.hf_token,
         max_new_tokens=1000,
         do_sample=False,
         temperature=0.7,
