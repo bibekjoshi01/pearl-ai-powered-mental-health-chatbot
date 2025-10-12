@@ -174,3 +174,4 @@ dist-ssr
 # other files
 chat_history.db
 db/knowledge_base
+test_data
