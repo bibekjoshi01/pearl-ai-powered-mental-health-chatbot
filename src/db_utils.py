@@ -1,8 +1,10 @@
-from .database import SessionLocal, ChatMessage
+from src.database import SessionLocal, ChatMessage, ChatSummary
 
 
+# Database Utilities
+# -------------------------
 def add_message(role: str, message: str):
-    """Add a message to the database"""
+    """Add a chat message to DB"""
     db = SessionLocal()
     chat_msg = ChatMessage(role=role, message=message)
     db.add(chat_msg)
@@ -13,10 +15,29 @@ def add_message(role: str, message: str):
 
 
 def get_conversation(limit: int = 20):
-    """Return last N messages in order"""
+    """Return last N messages in order for a session"""
     db = SessionLocal()
     messages = (
         db.query(ChatMessage).order_by(ChatMessage.timestamp.asc()).limit(limit).all()
     )
     db.close()
     return [{"role": m.role, "message": m.message} for m in messages]
+
+
+def save_summary(session_id: str, text: str):
+    db = SessionLocal()
+    summary = db.query(ChatSummary).filter(ChatSummary.session_id == session_id).first()
+    if summary:
+        summary.summary_text = text
+    else:
+        summary = ChatSummary(session_id=session_id, summary_text=text)
+        db.add(summary)
+    db.commit()
+    db.close()
+
+
+def load_summary(session_id: str):
+    db = SessionLocal()
+    summary = db.query(ChatSummary).filter(ChatSummary.session_id == session_id).first()
+    db.close()
+    return summary.summary_text if summary else ""
