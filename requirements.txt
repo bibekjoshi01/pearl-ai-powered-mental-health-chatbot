@@ -1,5 +1,4 @@
-fastapi==0.117.1
-fastapi[standard]
+fastapi
 uvicorn==0.36.0
 pydantic==2.11.9
 pydantic-settings==2.10.1
@@ -7,6 +6,7 @@ pydantic-settings==2.10.1
 langchain==0.3.27
 langchain-community==0.3.29
 langchain-core==0.3.76
+wikipedia
 
 # OpenAI Integration
 langchain-openai==0.3.33
@@ -15,12 +15,14 @@ openai==1.108.1
 # ML Utils
 numpy==2.3.3
 scikit-learn==1.7.2
+sentence-transformers
 
 pypdf==6.1.0
+pandas
 
 # HuggingFace Integration
 langchain_huggingface==0.3.1
 
 faiss-cpu==1.12.0
-
+chromadb
 cohere==5.18.0 # for reranking

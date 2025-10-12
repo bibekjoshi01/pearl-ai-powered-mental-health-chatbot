@@ -143,7 +143,7 @@ export default function AIAssistantUI() {
     const id = Math.random().toString(36).slice(2);
     const item = {
       id,
-      title: "New Chat",
+      title: "AI powered chatbot for mental health",
       updatedAt: new Date().toISOString(),
       messageCount: 0,
       preview: "Say hello to start...",

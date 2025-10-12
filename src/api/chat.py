@@ -1,6 +1,6 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from pydantic import BaseModel
-from src.services.llm_service import get_llm_response
+from src.rag_chain import MentalHealthAI
 
 router = APIRouter()
 
@@ -14,6 +14,9 @@ class ChatResponse(BaseModel):
 
 
 @router.post("/chat", response_model=ChatResponse)
-async def chat_endpoint(request: ChatRequest):
-    answer = get_llm_response(request.query)
-    return {"response": answer}
+async def chat(request: Request, body: ChatRequest):
+    vectorstore = request.app.state.vector_store
+    chatbot = MentalHealthAI(vectorstore)
+
+    response = chatbot.ask(body.query)
+    return {"response": response}

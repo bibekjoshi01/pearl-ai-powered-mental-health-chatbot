@@ -21,6 +21,7 @@ models
 
 TODO.md
 notices/
+*.db
 
 # AWS User-specific
 .idea/**/aws.xml
@@ -72,6 +73,7 @@ wheels/
 *.manifest
 *.spec
 staticfiles/
+db/
 
 # Installer logs
 pip-log.txt

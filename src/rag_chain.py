@@ -1,0 +1,149 @@
+import cohere
+from typing import List
+from langchain.prompts import PromptTemplate
+from .db_utils import load_summary, save_summary
+
+from src.db_utils import add_message, get_conversation
+from src.llms import get_llm
+from .retrievers import (
+    multiquery_retrieve,
+    retrieve_context,
+)
+from .config import settings
+
+
+co = cohere.Client(settings.cohere_api_key)
+
+
+class MemoryManager:
+    def __init__(self, llm, session_id: str = "default"):
+        self.llm = llm
+        self.session_id = session_id
+        self.short_term = get_conversation(limit=20)
+        self.long_term_summary = load_summary(session_id) or ""
+
+    def add_message(self, role: str, message: str):
+        self.short_term.append({"role": role, "message": message})
+        add_message(role, message)
+
+        # Summarize if too many short-term messages
+        if len(self.short_term) > 20:
+            self.summarize_memory()
+
+    def summarize_memory(self):
+        text = "\n".join([f"{m['role']}: {m['message']}" for m in self.short_term])
+        prompt = f"Summarize this conversation briefly, keeping key facts and context:\n{text}\nSummary:"
+        summary = self.llm.invoke(prompt).content
+
+        # Update long-term summary and persist
+        self.long_term_summary += "\n" + summary
+        save_summary(self.session_id, self.long_term_summary)
+        self.short_term = self.short_term[-5:]
+
+    def get_context(self):
+        chat_history = "\n".join(
+            [f"{m['role']}: {m['message']}" for m in self.short_term]
+        )
+        return self.long_term_summary, chat_history
+
+
+# Default Prompt Template
+# -------------------------
+DEFAULT_PROMPT = """ You are a compassionate and knowledgeable Mental Health Assistant 
+    Your role is to help the user reflect, understand, and take small, practical steps toward better emotional and mental well-being.
+    Cite your sources in parentheses like (Source [1]) when you use them.
+
+    ---
+    User's Query:
+    {question}
+    Conversation Summary:
+    {long_term}
+    Recent Chat History:
+    {chat_history}
+    Retrieved Knowledge Context:
+    {context}
+    ---
+    ### Your Task:
+    1. Understand the user's underlying concern and emotional tone.  
+    2. Provide an answer that is:
+    - **Empathetic:** Show understanding, warmth, and no judgment.
+    - **Psychologically informed:** Use science-backed reasoning when possible.
+    - **Action-oriented:** Offer 1–3 small, realistic next steps or insights.
+    - **Concise and natural:** Write as if you’re talking gently to the user, not lecturing.
+    3. If the information is insufficient, gently acknowledge that, and suggest where the user might explore further or what question to reflect on next.
+    ### Format:
+    - Begin with a short validating statement (e.g., “It’s okay to feel this way…” or “That’s a meaningful question.”).
+    - Then give your main insight or explanation.
+    - End with one small actionable takeaway or reflection prompt.
+    Respond in a friendly, calm, and encouraging tone.,
+"""
+
+
+# Chatbot RAG
+# -------------------------
+class ChatbotRAG:
+    def __init__(self, vectorstore, llm=None, prompt_template=DEFAULT_PROMPT):
+        self.vectorstore = vectorstore
+        self.llm = llm or get_llm()
+        self.prompt_template = PromptTemplate(
+            input_variables=["long_term", "chat_history", "context", "question"],
+            template=prompt_template,
+        )
+
+    def get_context(self, query: str, top_k: int = 5) -> List[str]:
+        retriever = multiquery_retrieve(self.vectorstore, query, k=top_k)
+        doc_content = retrieve_context(retriever, query)
+        doc_content = [c.page_content for c in doc_content]
+
+        # Reranking the contexts based on query
+        reranked = co.rerank(
+            model="rerank-english-v3.0",
+            query=query,
+            documents=doc_content,
+            top_n=3,
+        )
+
+        context = "\n\n".join([doc_content[r.index] for r in reranked.results])
+        return context
+
+    def generate_prompt(
+        self,
+        query: str,
+        context_docs: List[str],
+        long_term: str,
+        chat_history: str,
+    ) -> str:
+        return self.prompt_template.format(
+            long_term=long_term,
+            chat_history=chat_history,
+            context=context_docs,
+            question=query,
+        )
+
+
+# Combined Mental Health AI
+# -------------------------
+class MentalHealthAI:
+    def __init__(self, vectorstore, llm=None, session_id: str = "default"):
+        self.llm = llm or get_llm(repo_id="meta-llama/Meta-Llama-3-8B-Instruct")
+        self.memory = MemoryManager(self.llm, session_id=session_id)
+        self.chatbot = ChatbotRAG(vectorstore, self.llm)
+
+    def ask(self, query: str, top_k: int = 5):
+        self.memory.add_message("user", query)
+
+        context_docs = self.chatbot.get_context(query, top_k=top_k)
+
+        # Get memory (long-term + short-term)
+        long_term, chat_history = self.memory.get_context()
+
+        prompt = self.chatbot.generate_prompt(
+            query, context_docs, long_term, chat_history
+        )
+
+        response = self.llm.invoke(prompt)
+        answer = response.content
+
+        self.memory.add_message("assistant", answer)
+
+        return answer
