@@ -79,6 +79,30 @@ DEFAULT_PROMPT = """ You are a compassionate and knowledgeable Mental Health Ass
 """
 
 
+# Meta-model evaluates and synthesizes best answer
+# ------------------------------------------------
+EVALUATION_PROMPT = """
+You are an expert mental health assistant.
+Below are three different responses to the same question.
+Your task is to evaluate them for empathy, accuracy, and helpfulness,
+and produce a single consistent, emotionally safe and insightful answer.
+
+--- User Query ---
+{query}
+
+--- Candidate Responses ---
+1. {response1}
+2. {response2}
+3. {response3}
+
+Combine their strengths into one final, balanced response that:
+- sounds natural and caring,
+- avoids repetition,
+- provides clarity and support,
+- and maintains a professional, warm tone.
+"""
+
+
 # Chatbot RAG
 # -------------------------
 class ChatbotRAG:
@@ -125,9 +149,14 @@ class ChatbotRAG:
 # -------------------------
 class MentalHealthAI:
     def __init__(self, vectorstore, llm=None, session_id: str = "default"):
-        self.llm = llm or get_llm(repo_id="meta-llama/Meta-Llama-3-8B-Instruct")
-        self.memory = MemoryManager(self.llm, session_id=session_id)
-        self.chatbot = ChatbotRAG(vectorstore, self.llm)
+        self.llm1 = get_llm(
+            repo_id="Goekdeniz-Guelmez/Josiefied-Qwen3-8B-abliterated-v1"
+        )
+        self.llm2 = get_llm(repo_id="moonshotai/Kimi-K2-Instruct-0905")
+        self.llm3 = get_llm(repo_id="Qwen/Qwen3-Next-80B-A3B-Instruct")
+        self.llm_main = llm or get_llm(repo_id="meta-llama/Meta-Llama-3-8B-Instruct")
+        self.memory = MemoryManager(self.llm_main, session_id=session_id)
+        self.chatbot = ChatbotRAG(vectorstore, self.llm_main)
 
     def ask(self, query: str, top_k: int = 5):
         self.memory.add_message("user", query)
@@ -141,9 +170,28 @@ class MentalHealthAI:
             query, context_docs, long_term, chat_history
         )
 
-        response = self.llm.invoke(prompt)
+        # Generate 3 candidate responses
+        responses = []
+        for llm in [self.llm1, self.llm2, self.llm3]:
+            try:
+                res = llm.invoke(prompt)
+                responses.append(res.content.strip())
+            except Exception as e:
+                responses.append(f"[Error: {e}]")
+
+        # Pad missing responses for robustness
+        while len(responses) < 3:
+            responses.append("No response available.")
+
+        evaluation_prompt = EVALUATION_PROMPT.format(
+            query=query,
+            response1=responses[0],
+            response2=responses[1],
+            response3=responses[2],
+        )
+
+        response = self.llm_main.invoke(evaluation_prompt)
         answer = response.content
 
         self.memory.add_message("assistant", answer)
-
         return answer

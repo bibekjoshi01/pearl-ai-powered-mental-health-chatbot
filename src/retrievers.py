@@ -1,11 +1,8 @@
-from dotenv import load_dotenv
 from langchain.retrievers.multi_query import MultiQueryRetriever
 from langchain.retrievers.contextual_compression import ContextualCompressionRetriever
 from langchain_community.retrievers.wikipedia import WikipediaRetriever
 
 from src.llms import get_llm
-
-load_dotenv()
 
 
 def get_vector_store_retriever(vectorstore, k: int = 5, search_type: str = "mmr"):
