@@ -1,0 +1,22 @@
+[
+    {
+        "query": "I feel so overwhelmed with everything happening in my life. I don't know where to start. I prefer very short answers, empathetic and non-judgemental.",
+        "reference": "It’s completely understandable to feel overwhelmed. Take a deep breath and try to focus on one small step at a time. Prioritizing what matters most can help you feel more in control."
+    },
+    {
+        "query": "I’ve been feeling really lonely lately. Nobody seems to understand me.I prefer very short answers, empathetic and non-judgemental.",
+        "reference": "I hear you. Feeling lonely can be really tough. Remember that it’s okay to feel this way and reaching out to a friend, family member, or support group can help you feel less alone."
+    },
+    {
+        "query": "I keep thinking I’m not good enough and that I’ll fail at everything.I prefer very short answers, empathetic and non-judgemental.",
+        "reference": "It’s normal to have self-doubt, but it doesn’t define you. Try to recognize your strengths and the small achievements you make each day. Progress takes time, and mistakes don’t mean failure."
+    },
+    {
+        "query": "I just can’t stop overthinking everything. My mind never shuts off.I prefer very short answers, empathetic and non-judgemental.",
+        "reference": "Overthinking can be exhausting. It may help to practice grounding exercises or journaling your thoughts to organize them. Even small breaks can calm your mind and give you perspective."
+    },
+    {
+        "query": "I feel so angry and frustrated, and I don’t know who to talk to.I prefer very short answers, empathetic and non-judgemental.",
+        "reference": "Feeling anger and frustration is okay. Expressing these feelings in a safe way—like writing them down, talking to a trusted friend, or doing some physical activity—can help you process them without hurting yourself or others."
+    }
+]
