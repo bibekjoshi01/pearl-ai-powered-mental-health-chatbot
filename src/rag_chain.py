@@ -148,5 +148,4 @@ class MentalHealthAI:
         answer = response.content
 
         self.memory.add_message("assistant", answer)
-
-        return answer
+        return context_docs, answer
