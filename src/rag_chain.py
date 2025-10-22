@@ -117,6 +117,7 @@ class ChatbotRAG:
     def get_context(self, query: str, top_k: int = 5) -> List[str]:
         retriever = multiquery_retrieve(self.vectorstore, query, k=top_k)
         doc_content = retrieve_context(retriever, query)
+
         doc_content = [c.page_content for c in doc_content]
 
         # Reranking the contexts based on query
@@ -162,6 +163,8 @@ class MentalHealthAI:
         self.memory.add_message("user", query)
 
         context_docs = self.chatbot.get_context(query, top_k=top_k)
+
+        print(context_docs, 'this is context docs')
 
         # Get memory (long-term + short-term)
         long_term, chat_history = self.memory.get_context()
