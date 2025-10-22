@@ -21,7 +21,10 @@ def get_conversation(limit: int = 20):
         db.query(ChatMessage).order_by(ChatMessage.timestamp.asc()).limit(limit).all()
     )
     db.close()
-    return [{"role": m.role, "message": m.message} for m in messages]
+    return [
+        {"id": m.id, "role": m.role, "content": m.message, "createdAt": m.timestamp}
+        for m in messages
+    ]
 
 
 def save_summary(session_id: str, text: str):

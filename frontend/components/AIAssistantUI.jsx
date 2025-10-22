@@ -6,7 +6,10 @@ import Sidebar from "./Sidebar";
 import ChatPane from "./ChatPane";
 import GhostIconButton from "./GhostIconButton";
 import ThemeToggle from "./ThemeToggle";
-import { INITIAL_CONVERSATIONS } from "./mockData";
+import {
+  useGetConversationsQuery,
+  useSendMessageMutation,
+} from "../features/chat/chatApi";
 
 export default function AIAssistantUI() {
   const [theme, setTheme] = useState(() => {
@@ -57,6 +60,7 @@ export default function AIAssistantUI() {
       return { pinned: true, recent: false, folders: true, templates: true };
     }
   });
+
   useEffect(() => {
     try {
       localStorage.setItem("sidebar-collapsed", JSON.stringify(collapsed));
@@ -81,9 +85,22 @@ export default function AIAssistantUI() {
     } catch {}
   }, [sidebarCollapsed]);
 
-  const [conversations, setConversations] = useState(INITIAL_CONVERSATIONS);
-  const [selectedId, setSelectedId] = useState(null);
+  const {
+    data: initialConversations,
+    isLoading: loadingConversations,
+    isFetching,
+    isSuccess,
+  } = useGetConversationsQuery();
 
+  const [conversations, setConversations] = useState([]);
+
+  useEffect(() => {
+    if (isSuccess && initialConversations) {
+      setConversations(initialConversations);
+    }
+  }, [isSuccess, initialConversations]);
+
+  const [selectedId, setSelectedId] = useState(101);
   const [query, setQuery] = useState("");
   const searchRef = useRef(null);
 
@@ -116,9 +133,11 @@ export default function AIAssistantUI() {
   }, []);
 
   const filtered = useMemo(() => {
-    if (!query.trim()) return conversations;
+    const convs = conversations ?? [];
+    if (!query.trim()) return convs;
+
     const q = query.toLowerCase();
-    return conversations.filter(
+    return convs.filter(
       (c) =>
         c.title.toLowerCase().includes(q) || c.preview.toLowerCase().includes(q)
     );
@@ -143,7 +162,7 @@ export default function AIAssistantUI() {
     const id = Math.random().toString(36).slice(2);
     const item = {
       id,
-      title: "AI powered chatbot for mental health",
+      title: "How can I help you today?",
       updatedAt: new Date().toISOString(),
       messageCount: 0,
       preview: "Say hello to start...",
@@ -156,8 +175,11 @@ export default function AIAssistantUI() {
     setSidebarOpen(false);
   }
 
-  function sendMessage(convId, content) {
+  const [sendMessageMutation] = useSendMessageMutation();
+
+  async function sendMessage(convId, content) {
     if (!content.trim()) return;
+
     const now = new Date().toISOString();
     const userMsg = {
       id: Math.random().toString(36).slice(2),
@@ -166,6 +188,7 @@ export default function AIAssistantUI() {
       createdAt: now,
     };
 
+    // Optimistically update local state
     setConversations((prev) =>
       prev.map((c) => {
         if (c.id !== convId) return c;
@@ -183,32 +206,36 @@ export default function AIAssistantUI() {
     setIsThinking(true);
     setThinkingConvId(convId);
 
-    const currentConvId = convId;
-    setTimeout(() => {
-      // Always clear thinking state and generate response for this specific conversation
-      setIsThinking(false);
-      setThinkingConvId(null);
+    try {
+      const response = await sendMessageMutation(content).unwrap();
+
+      const assistantMsg = {
+        id: Math.random().toString(36).slice(2),
+        role: "assistant",
+        content: response.response, // backend response
+        createdAt: new Date().toISOString(),
+      };
+
+      // Update local state with assistant response
       setConversations((prev) =>
         prev.map((c) => {
-          if (c.id !== currentConvId) return c;
-          const ack = `Got it — I'll help with that.`;
-          const asstMsg = {
-            id: Math.random().toString(36).slice(2),
-            role: "assistant",
-            content: ack,
-            createdAt: new Date().toISOString(),
-          };
-          const msgs = [...(c.messages || []), asstMsg];
+          if (c.id !== convId) return c;
+          const msgs = [...(c.messages || []), assistantMsg];
           return {
             ...c,
             messages: msgs,
             updatedAt: new Date().toISOString(),
             messageCount: msgs.length,
-            preview: asstMsg.content.slice(0, 80),
+            preview: assistantMsg.content.slice(0, 80),
           };
         })
       );
-    }, 2000);
+    } catch (err) {
+      console.error("Error sending message:", err);
+    } finally {
+      setIsThinking(false);
+      setThinkingConvId(null);
+    }
   }
 
   function editMessage(convId, messageId, newContent) {
@@ -242,7 +269,8 @@ export default function AIAssistantUI() {
 
   const composerRef = useRef(null);
 
-  const selected = conversations.find((c) => c.id === selectedId) || null;
+  const selected =
+    (conversations ?? []).find((c) => c.id === selectedId) || null;
 
   return (
     <div className="h-screen w-full bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">

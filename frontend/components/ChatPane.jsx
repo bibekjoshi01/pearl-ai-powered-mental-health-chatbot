@@ -53,7 +53,12 @@ const ChatPane = forwardRef(function ChatPane(
     []
   );
 
-  if (!conversation) return null;
+  if (!conversation)
+    return (
+      <div className="flex h-full w-full items-center justify-center text-gray-500 text-sm">
+        No Data Available!
+      </div>
+    );
 
   const messages = Array.isArray(conversation.messages)
     ? conversation.messages
@@ -83,83 +88,76 @@ const ChatPane = forwardRef(function ChatPane(
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
       <div className="flex-1 space-y-5 overflow-y-auto px-4 py-6 sm:px-8">
-        <div className="mb-2 text-3xl font-serif tracking-tight sm:text-4xl md:text-5xl">
-          <span className="block leading-[1.05] font-sans text-2xl">
-            {conversation.title}
-          </span>
-        </div>
-        <div className="mb-4 text-sm text-zinc-500 dark:text-zinc-400">
-          Updated {timeAgo(conversation.updatedAt)} · {count} messages
-        </div>
-
-        {messages.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-300 p-6 text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
-            No messages yet. Say hello to start.
+        <div className="flex flex-col items-center justify-center text-center">
+          <div className="mb-2 text-3xl font-serif tracking-tight sm:text-4xl md:text-5xl">
+            <span className="block leading-[1.05] font-sans text-2xl">
+              {conversation.title}
+            </span>
           </div>
-        ) : (
-          <>
-            {messages.map((m) => (
-              <div key={m.id} className="space-y-2">
-                {editingId === m.id ? (
-                  <div
-                    className={cls(
-                      "rounded-2xl border p-2",
-                      "border-zinc-200 dark:border-zinc-800"
-                    )}
-                  >
-                    <textarea
-                      value={draft}
-                      onChange={(e) => setDraft(e.target.value)}
-                      className="w-full resize-y rounded-xl bg-transparent p-2 text-sm outline-none"
-                      rows={3}
-                    />
-                    <div className="mt-2 flex items-center gap-2">
-                      <button
-                        onClick={saveEdit}
-                        className="inline-flex items-center gap-1 rounded-full bg-zinc-900 px-3 py-1.5 text-xs text-white dark:bg-white dark:text-zinc-900"
-                      >
-                        <Check className="h-3.5 w-3.5" /> Save
-                      </button>
-                      <button
-                        onClick={saveAndResend}
-                        className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs"
-                      >
-                        <RefreshCw className="h-3.5 w-3.5" /> Save & Resend
-                      </button>
-                      <button
-                        onClick={cancelEdit}
-                        className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs"
-                      >
-                        <X className="h-3.5 w-3.5" /> Cancel
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <Message role={m.role}>
-                    <div className="whitespace-pre-wrap">{m.content}</div>
-                    {m.role === "user" && (
-                      <div className="mt-1 flex gap-2 text-[11px] text-zinc-500">
-                        <button
-                          className="inline-flex items-center gap-1 hover:underline"
-                          onClick={() => startEdit(m)}
-                        >
-                          <Pencil className="h-3.5 w-3.5" /> Edit
-                        </button>
-                        <button
-                          className="inline-flex items-center gap-1 hover:underline"
-                          onClick={() => onResendMessage?.(m.id)}
-                        >
-                          <RefreshCw className="h-3.5 w-3.5" /> Resend
-                        </button>
-                      </div>
-                    )}
-                  </Message>
+          <div className="mb-4 text-sm text-zinc-500 dark:text-zinc-400">
+            Updated {timeAgo(conversation.updatedAt)} · {count} messages
+          </div>
+        </div>
+        {messages.map((m) => (
+          <div key={m.id} className="space-y-2">
+            {editingId === m.id ? (
+              <div
+                className={cls(
+                  "rounded-2xl border p-2",
+                  "border-zinc-200 dark:border-zinc-800"
                 )}
+              >
+                <textarea
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  className="w-full resize-y rounded-xl bg-transparent p-2 text-sm outline-none"
+                  rows={3}
+                />
+                <div className="mt-2 flex items-center gap-2">
+                  <button
+                    onClick={saveEdit}
+                    className="inline-flex items-center gap-1 rounded-full bg-zinc-900 px-3 py-1.5 text-xs text-white dark:bg-white dark:text-zinc-900"
+                  >
+                    <Check className="h-3.5 w-3.5" /> Save
+                  </button>
+                  <button
+                    onClick={saveAndResend}
+                    className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" /> Save & Resend
+                  </button>
+                  <button
+                    onClick={cancelEdit}
+                    className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs"
+                  >
+                    <X className="h-3.5 w-3.5" /> Cancel
+                  </button>
+                </div>
               </div>
-            ))}
-            {isThinking && <ThinkingMessage onPause={onPauseThinking} />}
-          </>
-        )}
+            ) : (
+              <Message role={m.role}>
+                <div className="whitespace-pre-wrap">{m.content}</div>
+                {m.role === "user" && (
+                  <div className="mt-1 flex gap-2 text-[11px] text-zinc-500">
+                    <button
+                      className="inline-flex items-center gap-1 hover:underline"
+                      onClick={() => startEdit(m)}
+                    >
+                      <Pencil className="h-3.5 w-3.5" /> Edit
+                    </button>
+                    <button
+                      className="inline-flex items-center gap-1 hover:underline"
+                      onClick={() => onResendMessage?.(m.id)}
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" /> Resend
+                    </button>
+                  </div>
+                )}
+              </Message>
+            )}
+          </div>
+        ))}
+        {isThinking && <ThinkingMessage onPause={onPauseThinking} />}
       </div>
 
       <Composer

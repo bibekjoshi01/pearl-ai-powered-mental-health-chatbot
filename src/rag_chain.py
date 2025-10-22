@@ -23,7 +23,7 @@ class MemoryManager:
         self.long_term_summary = load_summary(session_id) or ""
 
     def add_message(self, role: str, message: str):
-        self.short_term.append({"role": role, "message": message})
+        self.short_term.append({"role": role, "content": message})
         add_message(role, message)
 
         # Summarize if too many short-term messages
@@ -42,7 +42,7 @@ class MemoryManager:
 
     def get_context(self):
         chat_history = "\n".join(
-            [f"{m['role']}: {m['message']}" for m in self.short_term]
+            [f"{m['role']}: {m['content']}" for m in self.short_term]
         )
         return self.long_term_summary, chat_history
 
@@ -163,8 +163,6 @@ class MentalHealthAI:
         self.memory.add_message("user", query)
 
         context_docs = self.chatbot.get_context(query, top_k=top_k)
-
-        print(context_docs, 'this is context docs')
 
         # Get memory (long-term + short-term)
         long_term, chat_history = self.memory.get_context()
