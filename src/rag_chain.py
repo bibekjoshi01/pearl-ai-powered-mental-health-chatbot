@@ -31,7 +31,7 @@ class MemoryManager:
             self.summarize_memory()
 
     def summarize_memory(self):
-        text = "\n".join([f"{m['role']}: {m['message']}" for m in self.short_term])
+        text = "\n".join([f"{m['role']}: {m['content']}" for m in self.short_term])
         prompt = f"Summarize this conversation briefly, keeping key facts and context:\n{text}\nSummary:"
         summary = self.llm.invoke(prompt).content
 

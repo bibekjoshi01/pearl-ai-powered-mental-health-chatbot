@@ -188,6 +188,9 @@ export default function AIAssistantUI() {
       createdAt: now,
     };
 
+    setIsThinking(true);
+    setThinkingConvId(convId);
+
     // Optimistically update local state
     setConversations((prev) =>
       prev.map((c) => {
@@ -202,9 +205,6 @@ export default function AIAssistantUI() {
         };
       })
     );
-
-    setIsThinking(true);
-    setThinkingConvId(convId);
 
     try {
       const response = await sendMessageMutation(content).unwrap();
@@ -226,7 +226,7 @@ export default function AIAssistantUI() {
             messages: msgs,
             updatedAt: new Date().toISOString(),
             messageCount: msgs.length,
-            preview: assistantMsg.content.slice(0, 80),
+            preview: assistantMsg.content?.slice(0, 80),
           };
         })
       );

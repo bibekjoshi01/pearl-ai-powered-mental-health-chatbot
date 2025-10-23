@@ -71,10 +71,12 @@ const Composer = forwardRef(function Composer({ onSend, busy }, ref) {
 
   async function handleSend() {
     if (!value.trim() || sending) return;
+    const currentValue = value;
+    setValue("");
     setSending(true);
+
     try {
-      await onSend?.(value);
-      setValue("");
+      await onSend?.(currentValue || "");
       inputRef.current?.focus();
     } finally {
       setSending(false);

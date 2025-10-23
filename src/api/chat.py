@@ -35,7 +35,7 @@ def get_all_conversations(limit: int = 500):
         return []
 
     conversation = {
-        "id": 101,
+        "id": 101,  # Constant for single conversation
         "title": "Ongoing Chat Session",
         "updatedAt": datetime.now().isoformat(),
         "messageCount": len(messages),
