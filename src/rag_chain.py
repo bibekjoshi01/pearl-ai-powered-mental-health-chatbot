@@ -51,7 +51,6 @@ class MemoryManager:
 # -------------------------
 DEFAULT_PROMPT = """ You are a compassionate and knowledgeable Mental Health Assistant 
     Your role is to help the user reflect, understand, and take small, practical steps toward better emotional and mental well-being.
-    Cite your sources in parentheses like (Source [1]) when you use them.
 
     ---
     User's Query:
