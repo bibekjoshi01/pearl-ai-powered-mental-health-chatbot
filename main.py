@@ -13,7 +13,7 @@ from src.embeddings import get_hf_embeddings
 def load_vector_store():
     store_path = "db/knowledge_base"
     embeddings = get_hf_embeddings(model_name=MODEL_NAME)
-    index_name = "mh_kb"  # Important: matches your saved files
+    index_name = "mh_kb"  
 
     faiss_index_file = os.path.join(store_path, f"{index_name}.faiss")
     pkl_file = os.path.join(store_path, f"{index_name}.pkl")
@@ -41,7 +41,7 @@ async def lifespan(app: FastAPI):
     print("Stopped ...")
 
 
-app = FastAPI(title="LLM Chatbot API", lifespan=lifespan)
+app = FastAPI(title="PEARL API", lifespan=lifespan)
 
 origins = ["*"]
 

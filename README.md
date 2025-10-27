@@ -2,11 +2,29 @@
 
 AI Powered ChatBot For Mental Health Support
 
+## Run Application
 
-Run Initials: python ./initials/load_data.py
+### Backend Setup
+- Create virtual environment
+- Activate the virtual environment
+- Install dependencies
 
-Run Application: fastapi dev
+```bash
+pip install -r requirements.txt
+```
 
-Run Frontend: cd frontend 
+- Load Initial Data
+```bash
+python ./initials/load_data.py
+```
 
-            yarn dev
+- Run Backend
+```bash
+fastapi dev
+```
+
+### Frontend Setup
+```bash
+cd frontend
+yarn dev
+```
