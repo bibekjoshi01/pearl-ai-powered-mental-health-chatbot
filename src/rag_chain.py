@@ -101,6 +101,7 @@ Below are three different responses to the same question.
 Your task is to evaluate them for empathy, accuracy, and helpfulness,
 and produce a single consistent, emotionally safe and insightful answer.
 **Don't say thinking part to the user.** Be as natural and as humanly as possible.
+**Don't say thinking part to the user.** Be as natural and as humanly as possible.
 --- User Query ---
 {query}
 
