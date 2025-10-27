@@ -7,7 +7,7 @@ from .custom_exception import ErrorWithPDFLoading
 
 def load_and_chunk_pdf(chunk_size=1000, chunk_overlap=200):
     loader = DirectoryLoader(
-        path="test_data/",
+        path="data/",
         glob="*.*",
         loader_cls=PyPDFLoader,
     )  # from our knowledge base

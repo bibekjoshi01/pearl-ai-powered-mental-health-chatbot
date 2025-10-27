@@ -71,10 +71,12 @@ const Composer = forwardRef(function Composer({ onSend, busy }, ref) {
 
   async function handleSend() {
     if (!value.trim() || sending) return;
+    const currentValue = value;
+    setValue("");
     setSending(true);
+
     try {
-      await onSend?.(value);
-      setValue("");
+      await onSend?.(currentValue || "");
       inputRef.current?.focus();
     } finally {
       setSending(false);
@@ -98,7 +100,7 @@ const Composer = forwardRef(function Composer({ onSend, busy }, ref) {
             onChange={(e) => setValue(e.target.value)}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
-            placeholder="How can I help you today?"
+            placeholder="Ask anything"
             rows={1}
             className={cls(
               "w-full resize-none bg-transparent text-sm outline-none placeholder:text-zinc-400 transition-all duration-200",

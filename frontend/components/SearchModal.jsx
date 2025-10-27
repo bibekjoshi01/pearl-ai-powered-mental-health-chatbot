@@ -19,7 +19,7 @@ function getTimeGroup(dateString) {
 export default function SearchModal({
   isOpen,
   onClose,
-  conversations,
+  conversations = [],
   selectedId,
   onSelect,
   togglePin,

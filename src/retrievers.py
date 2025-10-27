@@ -1,4 +1,3 @@
-from dotenv import load_dotenv
 from langchain.retrievers.multi_query import MultiQueryRetriever
 from langchain.retrievers.contextual_compression import ContextualCompressionRetriever
 from langchain_community.retrievers.wikipedia import WikipediaRetriever

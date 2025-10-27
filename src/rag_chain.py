@@ -23,7 +23,7 @@ class MemoryManager:
         self.long_term_summary = load_summary(session_id) or ""
 
     def add_message(self, role: str, message: str):
-        self.short_term.append({"role": role, "message": message})
+        self.short_term.append({"role": role, "content": message})
         add_message(role, message)
 
         # Summarize if too many short-term messages
@@ -31,7 +31,7 @@ class MemoryManager:
             self.summarize_memory()
 
     def summarize_memory(self):
-        text = "\n".join([f"{m['role']}: {m['message']}" for m in self.short_term])
+        text = "\n".join([f"{m['role']}: {m['content']}" for m in self.short_term])
         prompt = f"Summarize this conversation briefly, keeping key facts and context:\n{text}\nSummary:"
         summary = self.llm.invoke(prompt).content
 
@@ -42,7 +42,7 @@ class MemoryManager:
 
     def get_context(self):
         chat_history = "\n".join(
-            [f"{m['role']}: {m['message']}" for m in self.short_term]
+            [f"{m['role']}: {m['content']}" for m in self.short_term]
         )
         return self.long_term_summary, chat_history
 
@@ -51,7 +51,6 @@ class MemoryManager:
 # -------------------------
 DEFAULT_PROMPT = """ You are a compassionate and knowledgeable Mental Health Assistant 
     Your role is to help the user reflect, understand, and take small, practical steps toward better emotional and mental well-being.
-    Cite your sources in parentheses like (Source [1]) when you use them.
 
     ---
     User's Query:
@@ -66,6 +65,7 @@ DEFAULT_PROMPT = """ You are a compassionate and knowledgeable Mental Health Ass
     ### Your Task:
     1. Understand the user's underlying concern and emotional tone.  
     2. Provide an answer that is:
+    - **Casual:** Reply short for general questions.
     - **Empathetic:** Show understanding, warmth, and no judgment.
     - **Psychologically informed:** Use science-backed reasoning when possible.
     - **Action-oriented:** Offer 1–3 small, realistic next steps or insights.
@@ -76,6 +76,30 @@ DEFAULT_PROMPT = """ You are a compassionate and knowledgeable Mental Health Ass
     - Then give your main insight or explanation.
     - End with one small actionable takeaway or reflection prompt.
     Respond in a friendly, calm, and encouraging tone.,
+"""
+
+
+# Meta-model evaluates and synthesizes best answer
+# ------------------------------------------------
+EVALUATION_PROMPT = """
+You are an expert mental health assistant.
+Below are three different responses to the same question.
+Your task is to evaluate them for empathy, accuracy, and helpfulness,
+and produce a single consistent, emotionally safe and insightful answer.
+
+--- User Query ---
+{query}
+
+--- Candidate Responses ---
+1. {response1}
+2. {response2}
+3. {response3}
+
+Combine their strengths into one final, balanced response that:
+- sounds natural and caring,
+- avoids repetition,
+- provides clarity and support,
+- and maintains a professional, warm tone.
 """
 
 
@@ -128,9 +152,14 @@ class ChatbotRAG:
 # -------------------------
 class MentalHealthAI:
     def __init__(self, vectorstore, llm=None, session_id: str = "default"):
-        self.llm = llm or get_llm(repo_id="meta-llama/Meta-Llama-3-8B-Instruct")
-        self.memory = MemoryManager(self.llm, session_id=session_id)
-        self.chatbot = ChatbotRAG(vectorstore, self.llm)
+        self.llm1 = get_llm(
+            repo_id="Goekdeniz-Guelmez/Josiefied-Qwen3-8B-abliterated-v1"
+        )
+        self.llm2 = get_llm(repo_id="moonshotai/Kimi-K2-Instruct-0905")
+        self.llm3 = get_llm(repo_id="Qwen/Qwen3-Next-80B-A3B-Instruct")
+        self.llm_main = llm or get_llm(repo_id="meta-llama/Meta-Llama-3-8B-Instruct")
+        self.memory = MemoryManager(self.llm_main, session_id=session_id)
+        self.chatbot = ChatbotRAG(vectorstore, self.llm_main)
 
     def ask(self, query: str, top_k: int = 5):
         self.memory.add_message("user", query)
@@ -144,7 +173,27 @@ class MentalHealthAI:
             query, context_docs, long_term, chat_history
         )
 
-        response = self.llm.invoke(prompt)
+        # Generate 3 candidate responses
+        responses = []
+        for llm in [self.llm1, self.llm2, self.llm3]:
+            try:
+                res = llm.invoke(prompt)
+                responses.append(res.content.strip())
+            except Exception as e:
+                responses.append(f"[Error: {e}]")
+
+        # Pad missing responses for robustness
+        while len(responses) < 3:
+            responses.append("No response available.")
+
+        evaluation_prompt = EVALUATION_PROMPT.format(
+            query=query,
+            response1=responses[0],
+            response2=responses[1],
+            response3=responses[2],
+        )
+
+        response = self.llm_main.invoke(evaluation_prompt)
         answer = response.content
 
         self.memory.add_message("assistant", answer)
