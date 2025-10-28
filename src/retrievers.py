@@ -3,6 +3,7 @@ from langchain.retrievers.contextual_compression import ContextualCompressionRet
 from langchain_community.retrievers.wikipedia import WikipediaRetriever
 import os, cohere
 from src.llms import get_llm
+from dotenv import load_dotenv
 
 load_dotenv()
 COHERE_API_KEY = os.getenv("COHERE_API_KEY")
