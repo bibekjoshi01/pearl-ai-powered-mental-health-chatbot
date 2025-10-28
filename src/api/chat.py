@@ -20,7 +20,7 @@ async def chat(request: Request, body: ChatRequest):
     vectorstore = request.app.state.vector_store
     chatbot = MentalHealthAI(vectorstore)
 
-    _, response = chatbot.ask(body.query)
+    response = chatbot.ask(body.query)
     return {"response": response}
 
 
