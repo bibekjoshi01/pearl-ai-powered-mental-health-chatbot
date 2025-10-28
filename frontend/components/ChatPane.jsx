@@ -5,6 +5,7 @@ import { Pencil, RefreshCw, Check, X, Square } from "lucide-react";
 import Message from "./Message";
 import Composer from "./Composer";
 import { cls, timeAgo } from "./utils";
+import ReactMarkdown from "react-markdown";
 
 function ThinkingMessage({ onPause }) {
   return (
@@ -136,7 +137,9 @@ const ChatPane = forwardRef(function ChatPane(
               </div>
             ) : (
               <Message role={m.role}>
-                <div className="whitespace-pre-wrap">{m.content}</div>
+                <div className="whitespace-pre-wrap">
+                  <ReactMarkdown>{m.content}</ReactMarkdown>
+                </div>
                 {m.role === "user" && (
                   <div className="mt-1 flex gap-2 text-[11px] text-zinc-500">
                     <button

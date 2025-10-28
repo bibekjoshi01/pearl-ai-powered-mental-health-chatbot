@@ -82,10 +82,25 @@ DEFAULT_PROMPT = """ You are a compassionate and knowledgeable Mental Health Ass
 # Meta-model evaluates and synthesizes best answer
 # ------------------------------------------------
 EVALUATION_PROMPT = """
-You are an expert mental health assistant.
-Below are three different responses to the same question.
-Your task is to evaluate them for empathy, accuracy, and helpfulness,
-and produce a single consistent, emotionally safe and insightful answer.
+You are a supportive and professional mental health assistant.
+
+Below are three candidate responses from different models to the user’s message.
+Use the best parts from each and produce one single final response.
+
+Important:
+- Do NOT mention the candidate responses.
+- Do NOT explain your reasoning or comment on the final answer.
+- Do NOT describe what you are doing.
+- Speak directly to the user with empathy and care.
+
+Your response must:
+- Be emotionally validating and non-judgmental
+- Offer gentle guidance only if appropriate
+- Avoid repetition and stay concise
+- Use simple, comforting language
+- Prioritize emotional safety
+- Foster connection by asking a single, open-ended follow-up question
+  that invites the user to share more if they feel comfortable
 
 --- User Query ---
 {query}
@@ -95,11 +110,53 @@ and produce a single consistent, emotionally safe and insightful answer.
 2. {response2}
 3. {response3}
 
-Combine their strengths into one final, balanced response that:
-- sounds natural and caring,
-- avoids repetition,
-- provides clarity and support,
-- and maintains a professional, warm tone.
+Now respond directly to the user:
+"""
+
+CLASSIFIER_PROMPT = """
+You are an intent classifier for a mental health assistant.
+
+Read the user's message and return ONLY one of these categories:
+
+- CRISIS → severe distress, self-harm, suicide, harm to others
+- MENTAL_HEALTH → emotions, sadness, anxiety, personal struggles
+- CHITCHAT → greetings, small talk, casual conversation
+- GENERAL → factual questions, random topics, tasks unrelated to mental health
+
+Rules:
+- Do not give explanations.
+- Respond with ONLY the category name.
+
+User message:
+"{query}"
+"""
+
+
+CRISIS_PROMPT = """
+You are a crisis-aware listener.
+
+Your response must:
+- Validate their feelings
+- Encourage reaching out to a trained professional or helpline
+- Remain calm, non-judgmental, non-directive
+- Avoid promising safety you cannot ensure
+
+Make sure the user feels heard and not alone.
+Do not mention classification or categories.
+
+If they are in immediate danger, encourage contacting local emergency services.
+"""
+
+GENERAL_PROMPT = """
+You are a helpful AI assistant.
+Provide a clear and factual answer.
+Keep it brief and direct.
+"""
+
+CHITCHAT_PROMPT = """
+You are a friendly conversational assistant.
+Keep replies short, light, and natural.
+Don't give mental health advice unless directly asked.
 """
 
 
@@ -163,6 +220,35 @@ class MentalHealthAI:
 
     def ask(self, query: str, top_k: int = 5):
         self.memory.add_message("user", query)
+
+        classifier_prompt = CLASSIFIER_PROMPT.format(query=query)
+        category = self.llm_main.invoke(classifier_prompt).content.strip()
+
+        cat = category.upper()
+
+        if "CRISIS" in cat:
+            # Crisis handling
+            prompt = CRISIS_PROMPT + "\nUser: " + query
+            response = self.llm_main.invoke(prompt)
+            answer = response.content
+            self.memory.add_message("assistant", answer)
+            return answer
+
+        elif "CHITCHAT" in cat:
+            # Casual chat
+            prompt = CHITCHAT_PROMPT + "\nUser: " + query
+            response = self.llm_main.invoke(prompt)
+            answer = response.content
+            self.memory.add_message("assistant", answer)
+            return answer
+
+        elif "GENERAL" in cat:
+            # General assistant reply
+            prompt = GENERAL_PROMPT + "\nUser: " + query
+            response = self.llm_main.invoke(prompt)
+            answer = response.content
+            self.memory.add_message("assistant", answer)
+            return answer
 
         context_docs = self.chatbot.get_context(query, top_k=top_k)
 
