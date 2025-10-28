@@ -3,7 +3,7 @@ from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
 from .config import settings
 
 
-def get_llm(repo_id: str = "mistralai/Mistral-7B-Instruct-v0.3") -> ChatHuggingFace:
+def get_llm(repo_id: str = "meta-llama/Meta-Llama-3-8B-Instruct") -> ChatHuggingFace:
     """Initialize HuggingFace LLM"""
 
     repo_id = repo_id or os.getenv("HF_LLM_REPO_ID")

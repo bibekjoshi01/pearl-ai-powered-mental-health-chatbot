@@ -3,6 +3,7 @@ from typing import List
 from langchain.prompts import PromptTemplate
 from .db_utils import load_summary, save_summary
 
+from src.hyde_creation import get_hyde
 from src.db_utils import add_message, get_conversation
 from src.llms import get_llm
 from .retrievers import (
@@ -10,7 +11,6 @@ from .retrievers import (
     retrieve_context,
 )
 from .config import settings
-
 
 co = cohere.Client(settings.cohere_api_key)
 
@@ -172,9 +172,10 @@ class ChatbotRAG:
         )
 
     def get_context(self, query: str, top_k: int = 5) -> List[str]:
-        retriever = multiquery_retrieve(self.vectorstore, query, k=top_k)
-        doc_content = retrieve_context(retriever, query)
-
+        # hyde_query = query
+        hyde_query = get_hyde(query)
+        retriever = multiquery_retrieve(self.vectorstore, hyde_query, k=top_k)
+        doc_content = retrieve_context(retriever, hyde_query)
         doc_content = [c.page_content for c in doc_content]
 
         # Reranking the contexts based on query
@@ -186,6 +187,11 @@ class ChatbotRAG:
         )
 
         context = "\n\n".join([doc_content[r.index] for r in reranked.results])
+        # print('context: ', context)
+        print("\n\doc_content:", doc_content)
+        print("\n\n reranked context:", context)
+        print("\n\n--------query : ", query)
+        print("\n\n--------hyde_query : ", hyde_query)
         return context
 
     def generate_prompt(
@@ -281,4 +287,4 @@ class MentalHealthAI:
         answer = response.content
 
         self.memory.add_message("assistant", answer)
-        return answer
+        return context_docs, answer

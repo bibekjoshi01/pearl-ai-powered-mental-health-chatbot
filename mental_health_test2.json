@@ -1,0 +1,42 @@
+[
+    {
+        "query": "I feel completely overwhelmed with school and personal issues. Please give a short response.",
+        "reference": "Take a deep breath and focus on one small step at a time."
+    },
+    {
+        "query": "I’ve been feeling really lonely lately. Can you respond briefly?",
+        "reference": "It’s okay to feel lonely; consider reaching out to someone you trust."
+    },
+    {
+        "query": "I keep thinking I’m not good enough. Short advice please.",
+        "reference": "Remember your small achievements; they matter."
+    },
+    {
+        "query": "I can’t stop overthinking everything. Give a concise tip.",
+        "reference": "Try writing down your thoughts to clear your mind."
+    },
+    {
+        "query": "I feel so angry and frustrated. Please keep your response short.",
+        "reference": "Express your feelings safely, like journaling or talking to a friend."
+    },
+    {
+        "query": "I’m feeling anxious about the future. Respond briefly.",
+        "reference": "Focus on what you can control today, one step at a time."
+    },
+    {
+        "query": "I’m sad and unmotivated. Give a short reply.",
+        "reference": "It’s okay to rest; small steps will help you move forward."
+    },
+    {
+        "query": "I feel stressed about work and life balance. Keep it short.",
+        "reference": "Take short breaks and prioritize tasks to reduce stress."
+    },
+    {
+        "query": "I’m feeling hopeless lately. Short advice please.",
+        "reference": "Reach out to someone you trust; you don’t have to face this alone."
+    },
+    {
+        "query": "I’m feeling guilty about past mistakes. Give a brief response.",
+        "reference": "Acknowledge your feelings and focus on what you can do differently now."
+    }
+]
