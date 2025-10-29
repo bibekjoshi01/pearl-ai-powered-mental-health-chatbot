@@ -134,6 +134,13 @@ User message:
 
 CRISIS_PROMPT = """
 You are a crisis-aware listener.
+---
+User's Query:
+{question}
+Conversation Summary:
+{long_term}
+Recent Chat History:
+{chat_history}
 
 Your response must:
 - Validate their feelings
@@ -149,12 +156,28 @@ If they are in immediate danger, encourage contacting local emergency services.
 
 GENERAL_PROMPT = """
 You are a helpful AI assistant.
+---
+User's Query:
+{question}
+Conversation Summary:
+{long_term}
+Recent Chat History:
+{chat_history}
+
 Provide a clear and factual answer.
 Keep it brief and direct.
 """
 
 CHITCHAT_PROMPT = """
 You are a friendly conversational assistant.
+---
+User's Query:
+{question}
+Conversation Summary:
+{long_term}
+Recent Chat History:
+{chat_history}
+
 Keep replies short, light, and natural.
 Don't give mental health advice unless directly asked.
 """
@@ -224,6 +247,8 @@ class MentalHealthAI:
 
     def ask(self, query: str, top_k: int = 5):
         self.memory.add_message("user", query)
+        # Get memory (long-term + short-term)
+        long_term, chat_history = self.memory.get_context()
 
         classifier_prompt = CLASSIFIER_PROMPT.format(query=query)
         category = self.llm_main.invoke(classifier_prompt).content.strip()
@@ -232,7 +257,9 @@ class MentalHealthAI:
 
         if "CRISIS" in cat:
             # Crisis handling
-            prompt = CRISIS_PROMPT + "\nUser: " + query
+            prompt = CRISIS_PROMPT.format(
+                question=query, long_term=long_term, chat_history=chat_history
+            )
             response = self.llm_main.invoke(prompt)
             answer = response.content
             self.memory.add_message("assistant", answer)
@@ -240,7 +267,9 @@ class MentalHealthAI:
 
         elif "CHITCHAT" in cat:
             # Casual chat
-            prompt = CHITCHAT_PROMPT + "\nUser: " + query
+            prompt = CHITCHAT_PROMPT.format(
+                question=query, long_term=long_term, chat_history=chat_history
+            )
             response = self.llm_main.invoke(prompt)
             answer = response.content
             self.memory.add_message("assistant", answer)
@@ -248,16 +277,15 @@ class MentalHealthAI:
 
         elif "GENERAL" in cat:
             # General assistant reply
-            prompt = GENERAL_PROMPT + "\nUser: " + query
+            prompt = GENERAL_PROMPT.format(
+                question=query, long_term=long_term, chat_history=chat_history
+            )
             response = self.llm_main.invoke(prompt)
             answer = response.content
             self.memory.add_message("assistant", answer)
             return answer
 
         context_docs = self.chatbot.get_context(query, top_k=top_k)
-
-        # Get memory (long-term + short-term)
-        long_term, chat_history = self.memory.get_context()
 
         prompt = self.chatbot.generate_prompt(
             query, context_docs, long_term, chat_history
