@@ -211,7 +211,7 @@ class ChatbotRAG:
 
         context = "\n\n".join([doc_content[r.index] for r in reranked.results])
         # print('context: ', context)
-        print("\n\doc_content:", doc_content)
+        print("\n\ndoc_content:", doc_content)
         print("\n\n reranked context:", context)
         print("\n\n--------query : ", query)
         print("\n\n--------hyde_query : ", hyde_query)
